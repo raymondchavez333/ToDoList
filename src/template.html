@@ -24,7 +24,7 @@
                 <div class="sidebar1">Projects</div>
                 <div class="sidebar2">Name of the Project</div>
                 <dialog id="favDialog">
-                    <form>
+                    <form id="projectForm">
                         <h1>New Project</h1>
                         <p>
                             <label for="title">Title</label>
@@ -45,7 +45,40 @@
         <div class="main">
         
             <div class="mainTop">
-                <button class="newTodoButton">
+                <dialog id="todoDialog">
+                    <form id="todoForm">
+                        <h1>New Todo</h1>
+                        <p>
+                            <label for="titleTodo">Title</label>
+                            <input type="text" id="titleTodo" name="titleTodo">
+                        </p>
+                        <p>
+                            <label for="dueDate">Due Date</label>
+                            <input type="date" id="dueDate" name="dueDate">
+                        </p>
+                        <p>
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" rows="5" cols="30"></textarea>
+                        </p>
+                        <p>
+                            <!-- <label for="priority">Priority</label> -->
+                            <label for="prioritySelect">Choose a priority: </label>
+
+                            <select name="priorities" id="prioritySelect">
+                                
+                                <option value="high" selected>High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+
+                        </p>
+                        <div>
+                            <button value="cancel" formmethod="dialog">Cancel</button>
+                            <button id="confirmBtnTodo" value="default">Confirm</button>
+                        </div>
+                    </form>
+                </dialog>
+                <button class="newTodoButton" id="newTodoButton">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                         <title>plus</title>
                         <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />

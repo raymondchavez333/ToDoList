@@ -32,11 +32,12 @@ function firstDefault (){
     console.log(projectsContainer.getProjects());
     let defaultToDo = ToDo("Demo Todo", "hahaha", "March 3, 2027", "high");
     let defaultToDo1 = ToDo("Default1", "hahaha1", "March 3, 2027", "high");
-    defaultProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus()});
-    defaultProj.addTodos({title: defaultToDo1.getTitle(), description: defaultToDo1.getDescription(), dueDate: defaultToDo1.getDueDate(), priority: defaultToDo1.getPriority(), status: defaultToDo1.getStatus()});
+    defaultProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus(), id: defaultToDo.getId()});
+    defaultProj.addTodos({title: defaultToDo1.getTitle(), description: defaultToDo1.getDescription(), dueDate: defaultToDo1.getDueDate(), priority: defaultToDo1.getPriority(), status: defaultToDo1.getStatus(), id: defaultToDo1.getId()});
 
     // projectTotal.addProject(defaultProj);
     // let projectName = document.querySelector(".sidebar2");
+    console.log(defaultToDo.getId());
     console.log(defaultProj.getTodos());
     console.log(defaultProj.getName());
     projectName.textContent = `${defaultProj.getName()}`;
@@ -181,7 +182,7 @@ function set(){
 
 const favDialog = document.getElementById("favDialog");
 const confirmBtn = favDialog.querySelector("#confirmBtn");
-const form = document.querySelector("form");
+const form = document.getElementById("projectForm");
 let createProject = document.getElementById("createProject");
 const title = document.getElementById("title");
 
@@ -190,40 +191,103 @@ createProject.addEventListener("click", () => {
 });
 
 confirmBtn.addEventListener("click", (event) => {
-  const projectItemsDom = document.querySelectorAll(".projectItems");
-  projectItemsDom.forEach((item) =>{
-  // projectLists.removeChild(item);
-  item.remove();
-  });
+  if(title.value === ""){
+    const titleInput = document.getElementById("title");
+    titleInput.setAttribute("placeholder", "Please enter a project name");
+    event.preventDefault(); 
+  }else{
+    const projectItemsDom = document.querySelectorAll(".projectItems");
+    projectItemsDom.forEach((item) =>{
+    // projectLists.removeChild(item);
+    item.remove();
+    });
 
-  const todoItemsDom = document.querySelectorAll(".todoItems");
-  todoItemsDom.forEach((item) =>{
-  item.remove();
-  });
-  
-  const data = new FormData(form);
-  for (const pair of data.entries()) {
-  console.log(pair[0], pair[1]);
+    const todoItemsDom = document.querySelectorAll(".todoItems");
+    todoItemsDom.forEach((item) =>{
+    item.remove();
+    });
+    
+    const data = new FormData(form);
+    for (const pair of data.entries()) {
+    console.log(pair[0], pair[1]);
+    }
+    console.log(title.value);
+    const newProj = proj(title.value);
+    console.log(newProj.getName());
+    // const newProjDiv = document.createElement("div");
+    // newProjDiv.textContent = `${newProj.getName()}`;
+    // projectLists.appendChild(newProjDiv);
+    // projectsContainer.addProject(newProj.getName());
+    projectsContainer.addProject({name: `${newProj.getName()}`, id: `${newProj.getId()}`});
+    projectName.textContent = `${newProj.getName()}`;
+    projectName.setAttribute("data-id", `${newProj.getId()}`);
+
+    populateStorage();
+    event.preventDefault(); 
+    favDialog.close(); 
+    console.log(projectsContainer.getProjects());
   }
-  console.log(title.value);
-  const newProj = proj(title.value);
-  console.log(newProj.getName());
-  // const newProjDiv = document.createElement("div");
-  // newProjDiv.textContent = `${newProj.getName()}`;
-  // projectLists.appendChild(newProjDiv);
-  // projectsContainer.addProject(newProj.getName());
-  projectsContainer.addProject({name: `${newProj.getName()}`, id: `${newProj.getId()}`});
-  projectName.textContent = `${newProj.getName()}`;
-  projectName.setAttribute("data-id", `${newProj.getId()}`);
 
-  populateStorage();
-  event.preventDefault(); 
-  favDialog.close(); 
-  console.log(projectsContainer.getProjects());
 });
 
 console.log(!localStorage.getItem("Project: Hello"));
 
+const todoDialog = document.getElementById("todoDialog");
+const confirmBtnTodo = todoDialog.querySelector("#confirmBtnTodo");
+const todoForm = document.getElementById("todoForm");
+const addTodoButton = document.getElementById("newTodoButton");
+const titleTodo = document.getElementById("titleTodo");
+const dueDate = document.getElementById("dueDate");
+const description = document.getElementById("description");
+const prioritySelect = document.getElementById("prioritySelect");
+
+addTodoButton.addEventListener("click", () => {
+  todoDialog.showModal();
+});
+
+confirmBtnTodo.addEventListener("click", (event) => {
+
+  if(titleTodo.value === ""){
+    alert("Please eneter a title");
+    event.preventDefault(); 
+  }else if(dueDate.value === ""){
+    alert("Please eneter a date");
+    event.preventDefault(); 
+  }else{
+    const projectItemsDom = document.querySelectorAll(".projectItems");
+    projectItemsDom.forEach((item) =>{
+    // projectLists.removeChild(item);
+    item.remove();
+    });
+
+    const todoItemsDom = document.querySelectorAll(".todoItems");
+    todoItemsDom.forEach((item) =>{
+    item.remove();
+    });
+
+    const data = new FormData(todoForm);
+    for (const pair of data.entries()) {
+    console.log(pair[0], pair[1]);
+    }
+    const activeProject = JSON.parse(localStorage.getItem("activeProject"));
+    console.log(activeProject);
+    let editProjectTodos = JSON.parse(localStorage.getItem(`Project: ${activeProject.name} ${activeProject.id}`));
+    // console.log(editProjectTodos);
+    // const newProj = proj(titleTodo.value);
+    const newToDo = ToDo(titleTodo.value, description.value, dueDate.value, prioritySelect.value);
+    editProjectTodos.push({title: newToDo.getTitle(), description: newToDo.getDescription(), dueDate: newToDo.getDueDate(), priority: newToDo.getPriority(), status: newToDo.getStatus(), id: newToDo.getId()});
+    console.log(editProjectTodos);
+    // newProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus()});
+    localStorage.setItem(`Project: ${activeProject.name} ${activeProject.id}`, JSON.stringify(editProjectTodos));
+    const projTodos = JSON.parse(localStorage.getItem(`Project: ${projectName.textContent} ${projectName.dataset.id}`));
+    console.log(projTodos);
+    localStorage.setItem("activeTodoList", JSON.stringify(projTodos));
+    populateStorage();
+    event.preventDefault(); 
+    todoDialog.close(); 
+  // console.log(projectsContainer.getProjects());
+  }
+});
 // let defaultProj2 = proj("Second");
 // let defaultToDo2 = ToDo("Default", "hahaha", "March 3, 2027", "high");
 // let defaultToDo3 = ToDo("Default2", "hahaha1", "March 3, 2027", "high");

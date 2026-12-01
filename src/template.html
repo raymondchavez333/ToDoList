@@ -84,6 +84,40 @@
                         <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
                     </svg>
                 </button>
+
+                <dialog id="editDialog">
+                    <form id="editForm">
+                        <h1>New Todo</h1>
+                        <p>
+                            <label for="titleTodoEdit">Title</label>
+                            <input type="text" id="titleTodoEdit" name="titleTodoEdit">
+                        </p>
+                        <p>
+                            <label for="dueDateEdit">Due Date</label>
+                            <input type="date" id="dueDateEdit" name="dueDateEdit">
+                        </p>
+                        <p>
+                            <label for="descriptionEdit">Description</label>
+                            <textarea id="descriptionEdit" name="descriptionEdit" rows="5" cols="30"></textarea>
+                        </p>
+                        <p>
+                            <!-- <label for="priority">Priority</label> -->
+                            <label for="prioritySelectEdit">Choose a priority: </label>
+
+                            <select name="prioritiesEdit" id="prioritySelectEdit">
+                                
+                                <option value="high" selected>High</option>
+                                <option value="medium">Medium</option>
+                                <option value="low">Low</option>
+                            </select>
+
+                        </p>
+                        <div>
+                            <button value="cancel" formmethod="dialog">Cancel</button>
+                            <button id="confirmBtnTodoEdit" value="default">Edit</button>
+                        </div>
+                    </form>
+                </dialog>
             </div>
             <div class="mainBottom"></div>
         </div>

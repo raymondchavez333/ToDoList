@@ -11,6 +11,7 @@ import { format, parse, getDate, getMonth, getYear } from "date-fns";
 
 
 
+
 let projectsContainer = projects();
 
 let projectLists = document.querySelector(".sidebar5");
@@ -81,8 +82,9 @@ function set(){
   const currentProject = JSON.parse(localStorage.getItem("activeProject"));
   const currentProjectList = localStorage.getItem("activeProjectList");
   const currentTodoList = localStorage.getItem("activeTodoList");
-
+  console.log(currentTodoList);
   document.querySelector(".sidebar2").textContent= `${currentProject.name}`;
+  document.querySelector(".sidebar2").setAttribute("data-id", `${currentProject.id}`);
   const currentProjectListParsed = JSON.parse(currentProjectList);
   currentProjectListParsed.forEach((item) => {
     const divProjectList = document.createElement("div");
@@ -169,16 +171,64 @@ function set(){
   currentTodoListParsed.forEach((item) => {
     const divTodoList = document.createElement("div");
     divTodoList.classList.add("todoItems");
-    divTodoList.textContent = `${item.title}`;
+    // divTodoList.textContent = `${item.title} Due date: ${item.dueDate}`;
+    const titleDivTodoList = document.createElement("div");
+    titleDivTodoList.classList.add("titleDivTodoList");
+    titleDivTodoList.textContent = `${item.title}`;
+    divTodoList.appendChild(titleDivTodoList);
+    const dueDateDivTodoList = document.createElement("div");
+    dueDateDivTodoList.classList.add("dueDateDivTodoList");
+    dueDateDivTodoList.textContent = `${item.dueDate}`;
+    divTodoList.appendChild(dueDateDivTodoList);
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.setAttribute("id", "editButton");
+    divTodoList.appendChild(editButton);
+    const deleteButtonDivTodoList = document.createElement("button");
+    deleteButtonDivTodoList.textContent = "Delete";
+    deleteButtonDivTodoList.setAttribute("id", "deleteButtonDivTodoList");
+    divTodoList.appendChild(deleteButtonDivTodoList);
     todoLists.appendChild(divTodoList);
     console.log(item.title);
+
+    editButton.addEventListener("click", () => {
+      // let newTodos = todos.filter((item) => item.title !== todo.title);
+      const parsedTodos = JSON.parse(localStorage.getItem("activeTodoList"));
+      console.log(parsedTodos);
+
+      let activeTodo = parsedTodos.filter((element) => element.id === item.id);
+      console.log(activeTodo);
+
+      localStorage.setItem("activeTodo", JSON.stringify(activeTodo));
+
+      titleTodoEdit.value = item.title;
+      // dueDate.value = "2017-06-01";
+      console.log(item.dueDate);
+      let editDate = item.dueDate.split(" ");
+      let neweEditDate = editDate.map((e) => e.replace(",", ""));
+      // console.log(editDate);
+      console.log(neweEditDate);
+      let year, month, day;
+      [ month, day, year] = neweEditDate;
+      let formatDate = format(`${year}/${day}/${month}`, 'yyyy/MM/dd');
+      console.log(formatDate);
+      formatDate = formatDate.replaceAll("/", "-");
+      console.log(formatDate)
+      dueDateEdit.value = formatDate;
+      descriptionEdit.value = item.description;
+      prioritySelectEdit.value = item.priority;
+      // dueDate.value = "2017-06-01";
+      
+      // console.log(item.dueDate);
+      editDialog.showModal();
+    });
   });
 
 
   // const todoList = JSON.parse(currentTodoList).map(item => item.title);
   // const alltodo = document.createElement()
 
-}
+} 
 
 const favDialog = document.getElementById("favDialog");
 const confirmBtn = favDialog.querySelector("#confirmBtn");
@@ -272,9 +322,17 @@ confirmBtnTodo.addEventListener("click", (event) => {
     const activeProject = JSON.parse(localStorage.getItem("activeProject"));
     console.log(activeProject);
     let editProjectTodos = JSON.parse(localStorage.getItem(`Project: ${activeProject.name} ${activeProject.id}`));
-    // console.log(editProjectTodos);
+    console.log(editProjectTodos);
     // const newProj = proj(titleTodo.value);
-    const newToDo = ToDo(titleTodo.value, description.value, dueDate.value, prioritySelect.value);
+    let newDate = dueDate.value.split("-");
+    let numberDate = newDate.map(item => Number(item));
+    let year, month, day;
+    [year, month, day] = numberDate;
+
+    const resultDate = format(new Date(year, month - 1 , day), 'MMMM dd, yyyy');
+    console.log(resultDate);
+    
+    const newToDo = ToDo(titleTodo.value, description.value, resultDate, prioritySelect.value);
     editProjectTodos.push({title: newToDo.getTitle(), description: newToDo.getDescription(), dueDate: newToDo.getDueDate(), priority: newToDo.getPriority(), status: newToDo.getStatus(), id: newToDo.getId()});
     console.log(editProjectTodos);
     // newProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus()});
@@ -288,6 +346,89 @@ confirmBtnTodo.addEventListener("click", (event) => {
   // console.log(projectsContainer.getProjects());
   }
 });
+
+const editDialog = document.getElementById("editDialog");
+const confirmBtnTodoEdit = editDialog.querySelector("#confirmBtnTodoEdit");
+const editForm = document.getElementById("editForm");
+const titleTodoEdit = document.getElementById("titleTodoEdit");
+const dueDateEdit = document.getElementById("dueDateEdit");
+const descriptionEdit = document.getElementById("descriptionEdit");
+const prioritySelectEdit = document.getElementById("prioritySelectEdit");
+
+confirmBtnTodoEdit.addEventListener("click", (event) => {
+
+  if(titleTodoEdit.value === ""){
+    alert("Please eneter a title");
+    event.preventDefault(); 
+  }else if(dueDateEdit.value === ""){
+    alert("Please eneter a date");
+    event.preventDefault(); 
+  }else{
+    const projectItemsDom = document.querySelectorAll(".projectItems");
+    projectItemsDom.forEach((item) =>{
+    // projectLists.removeChild(item);
+    item.remove();
+    });
+
+    const todoItemsDom = document.querySelectorAll(".todoItems");
+    todoItemsDom.forEach((item) =>{
+    item.remove();
+    });
+
+    const data = new FormData(todoForm);
+    for (const pair of data.entries()) {
+    console.log(pair[0], pair[1]);
+    }
+    const activeProject = JSON.parse(localStorage.getItem("activeProject"));
+    console.log(activeProject);
+    const activeTodo = JSON.parse(localStorage.getItem("activeTodo"));
+    let editProjectTodos = JSON.parse(localStorage.getItem(`Project: ${activeProject.name} ${activeProject.id}`));
+    console.log(editProjectTodos);
+
+    let newDate = dueDateEdit.value.split("-");
+    let numberDate = newDate.map(item => Number(item));
+    let year, month, day;
+    [year, month, day] = numberDate;
+    const resultDate = format(new Date(year, month - 1 , day), 'MMMM dd, yyyy');
+    console.log(resultDate);
+    console.log(titleTodoEdit.value);
+
+    let finalEditProjectTodos = editProjectTodos.map(item => {
+      if(item.id === activeTodo[0].id){
+        return {title: titleTodoEdit.value, description: descriptionEdit.value, dueDate: resultDate, priority: prioritySelectEdit.value, id: `${item.id}`};
+      }else{
+        return item;
+      }
+    });
+
+  
+    // let newDate = dueDateEdit.value.split("-");
+    // let numberDate = newDate.map(item => Number(item));
+    // let year, month, day;
+    // [year, month, day] = numberDate;
+
+    // const resultDate = format(new Date(year, month - 1 , day), 'MMMM dd, yyyy');
+    // console.log(resultDate);
+    
+    // const newToDo = ToDo(titleTodoEdit.value, descriptionEdit.value, resultDate, prioritySelectEdit.value);
+    // editProjectTodos.push({title: newToDo.getTitle(), description: newToDo.getDescription(), dueDate: newToDo.getDueDate(), priority: newToDo.getPriority(), status: newToDo.getStatus(), id: newToDo.getId()});
+    // let editedTodos = editProjectTodos.map((item => {
+    //   if (item.id) 
+    // }))
+    console.log(finalEditProjectTodos);
+    // newProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus()});
+    localStorage.setItem(`Project: ${activeProject.name} ${activeProject.id}`, JSON.stringify(finalEditProjectTodos));
+    const projTodos = JSON.parse(localStorage.getItem(`Project: ${projectName.textContent} ${projectName.dataset.id}`));
+    console.log(projTodos);
+    localStorage.setItem("activeTodoList", JSON.stringify(projTodos));
+    localStorage.removeItem("activeTodo");
+    populateStorage();
+    event.preventDefault(); 
+    editDialog.close(); 
+  // console.log(projectsContainer.getProjects());
+  }
+});
+
 // let defaultProj2 = proj("Second");
 // let defaultToDo2 = ToDo("Default", "hahaha", "March 3, 2027", "high");
 // let defaultToDo3 = ToDo("Default2", "hahaha1", "March 3, 2027", "high");
@@ -345,7 +486,7 @@ confirmBtnTodo.addEventListener("click", (event) => {
 
 // console.log(result);
 
-const result = format(new Date(2014, 1, 11), 'MMMM dd, yyyy');
+const result = format(new Date(2014, 1 - 1, 11), 'MMMM dd, yyyy');
 console.log(result);
 
 // console.log(getDate(result));

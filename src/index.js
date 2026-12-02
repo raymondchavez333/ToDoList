@@ -11,7 +11,6 @@ import { format, parse, getDate, getMonth, getYear } from "date-fns";
 
 
 
-
 let projectsContainer = projects();
 
 let projectLists = document.querySelector(".sidebar5");
@@ -181,7 +180,7 @@ function set(){
     dueDateDivTodoList.textContent = `${item.dueDate}`;
     divTodoList.appendChild(dueDateDivTodoList);
     const editButton = document.createElement("button");
-    editButton.textContent = "Edit";
+    editButton.textContent = "View / Edit";
     editButton.setAttribute("id", "editButton");
     divTodoList.appendChild(editButton);
     const deleteButtonDivTodoList = document.createElement("button");
@@ -222,6 +221,36 @@ function set(){
       // console.log(item.dueDate);
       editDialog.showModal();
     });
+
+    deleteButtonDivTodoList.addEventListener("click", () => {
+      const projectItemsDom = document.querySelectorAll(".projectItems");
+      projectItemsDom.forEach((item) =>{
+      // projectLists.removeChild(item);
+      item.remove();
+      });
+
+      const todoItemsDom = document.querySelectorAll(".todoItems");
+      todoItemsDom.forEach((item) =>{
+      item.remove();
+      });
+
+      const activeProject = JSON.parse(localStorage.getItem("activeProject"));
+      console.log(activeProject);
+      let editProjectTodos = JSON.parse(localStorage.getItem(`Project: ${activeProject.name} ${activeProject.id}`));
+      console.log(editProjectTodos);
+      // const newProj = proj(titleTodo.value);
+
+      editProjectTodos = editProjectTodos.filter((element) => element.title !== item.title);
+      
+      console.log(editProjectTodos);
+      // newProj.addTodos({title: defaultToDo.getTitle(), description: defaultToDo.getDescription(), dueDate: defaultToDo.getDueDate(), priority: defaultToDo.getPriority(), status: defaultToDo.getStatus()});
+      localStorage.setItem(`Project: ${activeProject.name} ${activeProject.id}`, JSON.stringify(editProjectTodos));
+      const projTodos = JSON.parse(localStorage.getItem(`Project: ${projectName.textContent} ${projectName.dataset.id}`));
+      console.log(projTodos);
+      localStorage.setItem("activeTodoList", JSON.stringify(projTodos));
+      populateStorage();
+
+    })
   });
 
 

@@ -170,6 +170,15 @@ function set(){
   currentTodoListParsed.forEach((item) => {
     const divTodoList = document.createElement("div");
     divTodoList.classList.add("todoItems");
+    if(item.priority === "high"){
+      divTodoList.setAttribute("style", "background-color: rgb(242, 125, 125)");
+    }
+    if(item.priority === "medium"){
+      divTodoList.setAttribute("style", "background-color: rgb(251, 187, 69)");
+    }
+    if(item.priority === "low"){
+      divTodoList.setAttribute("style", "background-color: rgb(249, 249, 95)");
+    }
     // divTodoList.textContent = `${item.title} Due date: ${item.dueDate}`;
     const titleDivTodoList = document.createElement("div");
     titleDivTodoList.classList.add("titleDivTodoList");
